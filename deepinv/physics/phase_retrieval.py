@@ -284,13 +284,22 @@ class StructuredRandomPhaseRetrieval(PhaseRetrieval):
         else:
             raise ValueError(f"Unimplemented transform: {transform}")
 
+        diagonals = self.diagonals
+        if len(diagonals) == 0:
+            diagonal_shape = (
+                self.output_size if self.mode == "oversampling" else self.img_size
+            )
+            diagonals = torch.empty(
+                (0, *diagonal_shape), dtype=self.dtype, device=device
+            )
+
         B = StructuredRandom(
             img_size=self.img_size,
             output_size=self.output_size,
             n_layers=self.n_layers,
             transform_func=transform_func,
             transform_func_inv=transform_func_inv,
-            diagonals=self.diagonals,
+            diagonals=diagonals,
             **kwargs,
         )
 

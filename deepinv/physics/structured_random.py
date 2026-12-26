@@ -151,21 +151,23 @@ class StructuredRandom(LinearPhysics):
         self.transform_func_inv = transform_func_inv
 
         if diagonals is None:
-            diagonals = torch.stack(
-                [
-                    generate_diagonal(
-                        shape=img_size,
-                        mode="rademacher",
-                        dtype=torch.float,
-                        generator=rng,
-                        device=device,
-                    )
-                    for _ in range(math.floor(self.n_layers))
-                ],
-                dim=0,
-            )
-        elif isinstance(diagonals, list):
-            diagonals = torch.stack(diagonals, dim=0)
+            diagonals = [
+                generate_diagonal(
+                    shape=img_size,
+                    mode="rademacher",
+                    dtype=torch.float,
+                    generator=rng,
+                    device=device,
+                )
+                for _ in range(math.floor(self.n_layers))
+            ]
+        if isinstance(diagonals, list):
+            if len(diagonals) == 0:
+                diagonals = torch.empty(
+                    (0, *img_size), dtype=torch.float, device=device
+                )
+            else:
+                diagonals = torch.stack(diagonals, dim=0)
         self.register_buffer("diagonals", diagonals)
         self.to(device)
 
