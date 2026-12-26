@@ -53,6 +53,7 @@ Fixed
 - Fix :func:`deepinv.optim.linear.least_squares` silently ignoring the regularization ``gamma`` and prior ``z`` for square operators (:gh:`1277` by `Maurice Steinberg`_ and `Sebastian Neumayer`_)
 - Fix ``tol`` getting set to 0 when ``b=0`` in :func:`deepinv.optim.linear.bicgstab` (:gh:`1277` by `Maurice Steinberg`_ and `Sebastian Neumayer`_)
 - Fix zero-initialisation in :func:`deepinv.optim.linear.lsqr` when ``x0`` is a scalar (:gh:`1277` by `Maurice Steinberg`_ and `Sebastian Neumayer`_)
+- Fix initialization of :class:`deepinv.physics.StructuredRandom` and :class:`deepinv.physics.StructuredRandomPhaseRetrieval` with ``n_layers=0.5``, which previously raised a ``torch.stack`` RuntimeError when no diagonal layers were generated
 
 
 v0.4.3
