@@ -1575,6 +1575,98 @@ def test_phase_retrieval(name, device):
     assert x_hat.shape == x.shape
 
 
+@pytest.mark.parametrize("diagonals", [None, []])
+def test_structured_random_zero_layers(diagonals, device):
+    r"""
+    Tests StructuredRandom with n_layers=0.5, i.e., zero diagonal layers, for
+    both automatically generated and explicitly supplied empty diagonals.
+    """
+    img_size = (1, 8, 8)
+    physics = dinv.physics.StructuredRandom(
+        img_size=img_size,
+        output_size=img_size,
+        n_layers=0.5,
+        diagonals=diagonals,
+        device=device,
+    )
+
+    assert physics.diagonals.shape == (0, *img_size)
+    assert physics.diagonals.dtype == torch.float
+    assert dinv.utils.devices_equal(physics.diagonals.device, device)
+
+    x = torch.randn((1, *img_size), dtype=torch.float, device=device)
+    y = physics.A(x)
+    assert y.shape == x.shape
+    assert torch.allclose(physics.A_adjoint(y), x, atol=1e-5)
+
+
+@pytest.mark.parametrize("n_layers", [1, 2, 2.5])
+def test_structured_random_layers(n_layers, device):
+    r"""
+    Tests that StructuredRandom still handles non-empty diagonal layers.
+    """
+    img_size = (1, 8, 8)
+    physics = dinv.physics.StructuredRandom(
+        img_size=img_size,
+        output_size=img_size,
+        n_layers=n_layers,
+        device=device,
+    )
+
+    assert physics.diagonals.shape == (int(n_layers), *img_size)
+
+    x = torch.randn((1, *img_size), dtype=torch.float, device=device)
+    y = physics.A(x)
+    assert y.shape == x.shape
+    assert torch.allclose(physics.A_adjoint(y), x, atol=1e-5)
+
+
+def test_structured_random_phase_retrieval_zero_layers(device):
+    r"""
+    Tests StructuredRandomPhaseRetrieval with n_layers=0.5.
+    """
+    img_size = (1, 8, 8)
+    physics = dinv.physics.StructuredRandomPhaseRetrieval(
+        img_size=img_size,
+        output_size=img_size,
+        n_layers=0.5,
+        device=device,
+    )
+
+    assert physics.B.diagonals.shape == (0, *img_size)
+    assert physics.B.diagonals.dtype == torch.cfloat
+    assert dinv.utils.devices_equal(physics.B.diagonals.device, device)
+
+    x = torch.randn((1, *img_size), dtype=torch.cfloat, device=device)
+    y = physics(x)
+    assert y.shape == x.shape
+    assert (y >= 0).all()
+    assert torch.equal(y, physics(-x))
+    assert torch.allclose(physics.B.A_adjoint(physics.B.A(x)), x, atol=1e-5)
+
+
+def test_structured_random_phase_retrieval_zero_layers_oversampling(device):
+    r"""
+    Tests StructuredRandomPhaseRetrieval with n_layers=0.5 and oversampling.
+    """
+    img_size = (1, 5, 5)
+    output_size = (1, 8, 8)
+    physics = dinv.physics.StructuredRandomPhaseRetrieval(
+        img_size=img_size,
+        output_size=output_size,
+        n_layers=0.5,
+        device=device,
+    )
+
+    assert physics.B.diagonals.shape == (0, *output_size)
+    assert physics.B.diagonals.dtype == torch.cfloat
+    assert dinv.utils.devices_equal(physics.B.diagonals.device, device)
+
+    x = torch.randn((1, *img_size), dtype=torch.cfloat, device=device)
+    y = physics(x)
+    assert y.shape == (1, *output_size)
+
+
 def test_ptychography_geometry(device):
     far_field = dinv.physics.FarFieldPtychographyGeometry(
         wavelength=1e-9,
