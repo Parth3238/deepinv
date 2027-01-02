@@ -1592,7 +1592,7 @@ def test_structured_random_zero_layers(diagonals, device):
 
     assert physics.diagonals.shape == (0, *img_size)
     assert physics.diagonals.dtype == torch.float
-    assert physics.diagonals.device == torch.device(device)
+    assert dinv.utils.devices_equal(physics.diagonals.device, device)
 
     x = torch.randn((1, *img_size), dtype=torch.float, device=device)
     y = physics.A(x)
@@ -1635,7 +1635,7 @@ def test_structured_random_phase_retrieval_zero_layers(device):
 
     assert physics.B.diagonals.shape == (0, *img_size)
     assert physics.B.diagonals.dtype == torch.cfloat
-    assert physics.B.diagonals.device == torch.device(device)
+    assert dinv.utils.devices_equal(physics.B.diagonals.device, device)
 
     x = torch.randn((1, *img_size), dtype=torch.cfloat, device=device)
     y = physics(x)
@@ -1660,7 +1660,7 @@ def test_structured_random_phase_retrieval_zero_layers_oversampling(device):
 
     assert physics.B.diagonals.shape == (0, *output_size)
     assert physics.B.diagonals.dtype == torch.cfloat
-    assert physics.B.diagonals.device == torch.device(device)
+    assert dinv.utils.devices_equal(physics.B.diagonals.device, device)
 
     x = torch.randn((1, *img_size), dtype=torch.cfloat, device=device)
     y = physics(x)
